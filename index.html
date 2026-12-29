@@ -33,12 +33,12 @@ textarea{width:100%;height:130px;font:14px/1.4 monospace;padding:10px;border:1px
 #bar{position:fixed;left:0;right:0;bottom:0;background:#e6e6e6;height:104px;padding:4px 16px 0}
 #in{max-width:800px;margin:auto}
 #top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;height:30px}
-#top button{min-height:28px;padding:0 8px;font-size:14px;border:0;background:none;color:#111;text-decoration:underline}
+#top button{min-height:32px;padding:0 10px;font-size:14px;border:0;background:none;color:#111;text-decoration:underline}
 #q{font-size:16px;font-weight:700}
 #s{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;display:block;background:linear-gradient(#111,#111) center/100% 6px no-repeat;cursor:pointer}
 #s::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:30px;background:#111;border:2px solid #fff;border-radius:3px}
 #s::-moz-range-thumb{width:8px;height:26px;background:#111;border:2px solid #fff;border-radius:3px}
-#s.f::-webkit-slider-thumb{opacity:0}#s.f::-moz-range-thumb{opacity:0}#s:disabled{opacity:.35}#s:focus-visible{outline-width:2px;outline-offset:-1px}
+#s.f::-webkit-slider-thumb{opacity:0}#s.f::-moz-range-thumb{opacity:0}#s:disabled{opacity:1}#s{pointer-events:none}#sc{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}#sc.w{opacity:.3;cursor:wait}#sc:not(.w):hover #s{background-size:100% 10px}#ln{position:absolute;left:0;top:0;height:4px;width:100%;background:#0a58ca;transform-origin:0 0;transform:scaleX(0)}@keyframes ln{from{transform:scaleX(0)}to{transform:scaleX(1)}}#s:focus-visible{outline-width:2px;outline-offset:-1px}
 #tk{display:flex;justify-content:space-between;padding:0 2px;font-size:14px;line-height:1.2;font-weight:700}#tk span{width:9px;text-align:center}
 #wd{display:grid;grid-template-columns:repeat(5,1fr);font-size:14px;line-height:1.2;text-align:center}
 @media(max-width:640px){main{padding:24px 16px}h1{font-size:32px}fieldset,.pair{grid-template-columns:minmax(0,1fr)}}
@@ -52,9 +52,9 @@ textarea{width:100%;height:130px;font:14px/1.4 monospace;padding:10px;border:1px
 
 <h2>How to rate</h2>
 <ol>
-<li>Look at the whole picture. The scale opens after 3 seconds; take longer if you need to.</li>
+<li>Look at the whole picture. The scale opens after 3 seconds, when the blue line is full. Take longer if you need to.</li>
 <li>Ask yourself: <b>how good is the quality of this picture?</b> Judge how clear or blurred it is.</li>
-<li>Click on the scale below the picture. The next picture then comes by itself. You can also press a number key, 0 to 9.</li>
+<li>Click on the scale or on a number below the picture. The next picture then comes by itself. You can also press a number key, 0 to 9.</li>
 </ol>
 <ul>
 <li>Do not judge what is in the picture, its colours, or whether you like it.</li>
@@ -102,11 +102,13 @@ textarea{width:100%;height:130px;font:14px/1.4 monospace;padding:10px;border:1px
 
 <section id="rate" hidden>
 <img id="pic" alt="Picture to rate">
-<div id="bar"><div id="in">
+<div id="bar"><div id="ln"></div><div id="in">
 <div id="top"><span id="n"></span><span id="q">How good is the quality?</span><span><button id="bk">Change last score</button><button id="st">Stop</button></span></div>
+<div id="sc" class="w">
 <input type="range" id="s" class="f" min="0" max="9" step="0.1" value="4.5" aria-label="Quality from 0, bad, to 9, excellent. Press Enter to confirm.">
 <div id="tk"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
 <div id="wd"><span>Bad</span><span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span></div>
+</div>
 </div></div>
 </section>
 
@@ -164,7 +166,22 @@ function code(){
     'r='+S.ans.map(a=>a[0]+Math.round(a[1]*10).toString().padStart(2,'0')+Math.min(1295,Math.round(a[2]/100)).toString(36).padStart(2,'0')).join('-')].join(';');
   return t+';END='+check(t);
 }
-function load(c){if(!cache[c])cache[c]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete cache[c];no()};i.src=IMG[c]});return cache[c]}
+const files={};
+function file(c){
+  if(!files[c])files[c]=(IMG[c].startsWith('data:')?Promise.resolve(IMG[c]):fetch(IMG[c]).then(x=>{if(!x.ok)throw 0;return x.blob()}).then(x=>URL.createObjectURL(x))).catch(e=>{delete files[c];throw e});
+  return files[c];
+}
+function load(c){
+  if(!cache[c])cache[c]=file(c).then(u=>{const i=new Image();i.src=u;return i.decode().then(()=>i)}).catch(e=>{delete cache[c];throw e});
+  return cache[c];
+}
+let ORD=order(),filling=false;
+async function fill(){
+  if(filling||small())return;filling=true;
+  const q=[...PRAC,...(S?S.order:ORD)];if(S&&S.at!=='practice')q.splice(0,PRAC.length+S.ans.length);
+  await Promise.all([1,2,3,4].map(async()=>{while(q.length)await file(q.shift()).catch(()=>{})}));
+  filling=false;
+}
 function go(){
   save();clearTimeout(timer);
   if(!S||S.at==='intro'){view('intro');return}
@@ -174,20 +191,25 @@ function go(){
   if(small()){view('intro');$('small').hidden=false;$('go').textContent='Go on rating';return}
   view('rate');show();
 }
+let turn=0;
 async function show(){
-  const pr=S.at==='practice',i=pr?S.p:S.ans.length,list=pr?PRAC:S.order,c=list[i];
-  ready=false;$('s').disabled=true;$('s').className='f';$('s').value=4.5;$('pic').style.visibility='hidden';
+  const me=++turn;clearTimeout(timer);
+  const pr=S.at==='practice',i=pr?S.p:S.ans.length,list=pr?PRAC:S.order,c=list[i],p=$('pic'),wait=S.wait?S.wait*1000:500;
+  ready=false;$('s').disabled=true;$('s').className='f';$('s').value=4.5;$('sc').className='w';$('ln').style.animation='none';p.style.visibility='hidden';
   $('n').textContent=(pr?'Practice ':'')+(i+1)+' of '+list.length;
-  $('bk').hidden=i===0;$('st').hidden=pr;$('q').textContent='Look at the picture…';
-  let im;try{[im]=await Promise.all([load(c),new Promise(r=>setTimeout(r,400))])}
-  catch(e){$('q').textContent='Picture did not load. Trying again…';timer=setTimeout(show,2000);return}
-  if($('rate').hidden)return;
-  const p=$('pic');p.src=im.src;p.width=im.naturalWidth;p.height=im.naturalHeight;
+  $('bk').hidden=i===0;$('st').hidden=pr;$('q').textContent='Loading picture…';
+  let im;try{[im]=await Promise.all([load(c),new Promise(r=>setTimeout(r,300))])}
+  catch(e){if(me===turn){$('q').textContent='Picture did not load. Trying again…';timer=setTimeout(show,2000)}return}
+  if(me!==turn||$('rate').hidden)return;
+  p.src=im.src;p.width=im.naturalWidth;p.height=im.naturalHeight;
   try{await p.decode()}catch(e){}
-  p.style.visibility='visible';if(p.height>innerHeight-104)$('q').textContent='Tall picture: scroll down to see all of it';shown=performance.now();scrollTo(0,0);
-  for(const k of list.slice(i+1,i+4))load(k).catch(()=>{});
-  if(i>1)delete cache[list[i-2]];
-  timer=setTimeout(()=>{ready=true;$('q').textContent='How good is the quality?';$('s').disabled=false;$('s').focus({preventScroll:true})},S.wait?S.wait*1000:500);
+  if(me!==turn||$('rate').hidden)return;
+  p.style.visibility='visible';shown=performance.now();scrollTo(0,0);
+  $('q').textContent=p.height>innerHeight-104?'Tall picture: scroll down to see all of it':'Look at the picture…';
+  $('ln').style.animation='ln '+wait+'ms linear forwards';
+  timer=setTimeout(()=>{if(me!==turn)return;ready=true;$('q').textContent='How good is the quality? Click the scale';$('sc').className='';$('s').disabled=false;$('s').focus({preventScroll:true})},wait);
+  for(const k in cache)if(!list.slice(i,i+3).includes(k))delete cache[k];
+  for(const k of list.slice(i+1,i+3))load(k).catch(()=>{});
 }
 function rate(v){
   if(!ready||$('rate').hidden)return;ready=false;
@@ -199,13 +221,23 @@ function rate(v){
   if(S.at==='practice'||S.at==='main'){save();if(small())go();else show()}else go();
 }
 $('s').addEventListener('input',()=>{$('s').className='';$('q').textContent='Your score: '+(+$('s').value).toFixed(1)});
-$('s').addEventListener('pointerup',()=>setTimeout(()=>rate($('s').value),0));
+let down=false;
+function at(e){
+  const k=e.target.closest&&e.target.closest('#tk span');if(k&&e.type==='pointerdown')return k.textContent;
+  const b=$('s').getBoundingClientRect();return Math.round(Math.max(0,Math.min(9,(e.clientX-b.left-6)/(b.width-12)*9))*10)/10;
+}
+function put(v){$('s').value=v;$('s').className='';$('q').textContent='Your score: '+(+v).toFixed(1)}
+let x0=0;
+$('sc').addEventListener('pointerdown',e=>{if(!ready||e.button)return;e.preventDefault();down=true;x0=e.clientX;put(at(e));try{$('sc').setPointerCapture(e.pointerId)}catch(x){}});
+$('sc').addEventListener('pointermove',e=>{if(down&&(x0===null||Math.abs(e.clientX-x0)>2)){x0=null;put(at(e))}});
+$('sc').addEventListener('pointerup',()=>{if(down){down=false;rate($('s').value)}});
+$('sc').addEventListener('pointercancel',()=>{down=false});
 addEventListener('keydown',e=>{
   if($('rate').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
   if(/^[0-9]$/.test(e.key)){e.preventDefault();rate(+e.key)}
   else if(e.key==='Enter'&&e.target===$('s')&&$('s').className!=='f')rate($('s').value);
 });
-$('bk').onclick=()=>{clearTimeout(timer);if(S.at==='practice')S.p=Math.max(0,S.p-1);else S.ans.pop();save();show()};
+$('bk').onclick=()=>{down=false;if(S.at==='practice')S.p=Math.max(0,S.p-1);else S.ans.pop();save();show()};
 $('st').onclick=()=>{S.at='done';go()};
 $('mg').onclick=()=>{S.at='main';go()};
 $('mo').onclick=()=>{S.at='main';go()};
@@ -219,17 +251,17 @@ $('fm').onsubmit=e=>{
   if(!$('ok').checked){$('er').textContent='Please tick the box if you agree to take part.';return}
   $('er').textContent='';
   const id=Array.from({length:6},()=>'bcdfghjkmnpqrstvwxz23456789'[rnd(27)]).join('');
-  S={at:'practice',id,...v,wait:3,win:innerWidth+'x'+innerHeight,dpr:Math.round(devicePixelRatio*100)/100,p:0,br:0,order:order(),ans:[]};go();
+  S={at:'practice',id,...v,wait:3,win:innerWidth+'x'+innerHeight,dpr:Math.round(devicePixelRatio*100)/100,p:0,br:0,order:ORD,ans:[]};ORD=order();go();fill();
 };
 $('cp').onclick=async()=>{
   let ok=false;try{await navigator.clipboard.writeText($('out').value);ok=true}catch(e){$('out').focus();$('out').select();try{ok=document.execCommand('copy')}catch(x){}}
   $('cm').textContent=ok?'Copied. Now paste it into a message to the person who invited you.':'Copying did not work. Click in the box, press Ctrl + A, then Ctrl + C.';
 };
 $('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download='rating_'+S.id+'.txt';a.click();$('cm').textContent='Saved as '+a.download+'. Send this file to the person who invited you.'};
-$('nw').onclick=()=>{if(!sure&&!(SAVE&&saved===code())){sure=true;$('nw').textContent='Yes, clear these scores';return}S=null;try{localStorage.removeItem(KEY)}catch(e){}$('fm').reset();$('go').textContent='Start with 5 practice pictures';view('intro')};
-addEventListener('resize',()=>{if(!small())$('small').hidden=true});
-$('e1').src=IMG[EX[0]];$('e2').src=IMG[EX[1]];$('small').hidden=!small();
-function start(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d&&d.S)S=d.S;if(S)go()}
+$('nw').onclick=()=>{if(!sure&&!(SAVE&&saved===code())){sure=true;$('nw').textContent='Yes, clear these scores';return}S=null;turn++;clearTimeout(timer);try{localStorage.removeItem(KEY)}catch(e){}$('fm').reset();$('go').textContent='Start with 5 practice pictures';view('intro')};
+addEventListener('resize',()=>{if(!small()){$('small').hidden=true;fill()}});
+for(const[k,c]of[['e1',EX[0]],['e2',EX[1]]])file(c).then(u=>$(k).src=u,()=>$(k).src=IMG[c]);$('small').hidden=!small();
+function start(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d&&d.S)S=d.S;if(S)go();fill()}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
 if(hot&&hot.ready)hot.ready(start);else start({});
