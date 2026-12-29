@@ -48,11 +48,11 @@ textarea{width:100%;height:130px;font:14px/1.4 monospace;padding:10px;border:1px
 <main id="intro">
 <div class="nb" id="small" hidden><b>Please open this page on a laptop or desktop computer.</b> On a phone the pictures are too small to judge blur. If you are on a computer, make the browser window wider.</div>
 <h1>How clear are these pictures?</h1>
-<p>You will see 170 pictures, one at a time, and give each a score from 0 to 9. It takes about 15 to 20 minutes, with a break in the middle. There are no right or wrong answers: we want your own opinion.</p>
+<p>You will see 170 pictures, one at a time, and give each a score from 0 to 9. It takes about 10 to 15 minutes, with a break in the middle. There are no right or wrong answers: we want your own opinion.</p>
 
 <h2>How to rate</h2>
 <ol>
-<li>Look at the whole picture. The scale opens after 3 seconds, when the blue line is full. Take longer if you need to.</li>
+<li>Look at the whole picture. The scale opens after 1 second. Take as long as you need; please do not rush.</li>
 <li>Ask yourself: <b>how good is the quality of this picture?</b> Judge how clear or blurred it is.</li>
 <li>Click on the scale or on a number below the picture. The next picture then comes by itself. You can also press a number key, 0 to 9.</li>
 </ol>
@@ -198,7 +198,7 @@ async function show(){
   ready=false;$('s').disabled=true;$('s').className='f';$('s').value=4.5;$('sc').className='w';$('ln').style.animation='none';p.style.visibility='hidden';
   $('n').textContent=(pr?'Practice ':'')+(i+1)+' of '+list.length;
   $('bk').hidden=i===0;$('st').hidden=pr;$('q').textContent='Loading picture…';
-  let im;try{[im]=await Promise.all([load(c),new Promise(r=>setTimeout(r,300))])}
+  let im;try{[im]=await Promise.all([load(c),new Promise(r=>setTimeout(r,150))])}
   catch(e){if(me===turn){$('q').textContent='Picture did not load. Trying again…';timer=setTimeout(show,2000)}return}
   if(me!==turn||$('rate').hidden)return;
   p.src=im.src;p.width=im.naturalWidth;p.height=im.naturalHeight;
@@ -251,7 +251,7 @@ $('fm').onsubmit=e=>{
   if(!$('ok').checked){$('er').textContent='Please tick the box if you agree to take part.';return}
   $('er').textContent='';
   const id=Array.from({length:6},()=>'bcdfghjkmnpqrstvwxz23456789'[rnd(27)]).join('');
-  S={at:'practice',id,...v,wait:3,win:innerWidth+'x'+innerHeight,dpr:Math.round(devicePixelRatio*100)/100,p:0,br:0,order:ORD,ans:[]};ORD=order();go();fill();
+  S={at:'practice',id,...v,wait:1,win:innerWidth+'x'+innerHeight,dpr:Math.round(devicePixelRatio*100)/100,p:0,br:0,order:ORD,ans:[]};ORD=order();go();fill();
 };
 $('cp').onclick=async()=>{
   let ok=false;try{await navigator.clipboard.writeText($('out').value);ok=true}catch(e){$('out').focus();$('out').select();try{ok=document.execCommand('copy')}catch(x){}}
@@ -261,7 +261,7 @@ $('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('nw').onclick=()=>{if(!sure&&!(SAVE&&saved===code())){sure=true;$('nw').textContent='Yes, clear these scores';return}S=null;turn++;clearTimeout(timer);try{localStorage.removeItem(KEY)}catch(e){}$('fm').reset();$('go').textContent='Start with 5 practice pictures';view('intro')};
 addEventListener('resize',()=>{if(!small()){$('small').hidden=true;fill()}});
 for(const[k,c]of[['e1',EX[0]],['e2',EX[1]]])file(c).then(u=>$(k).src=u,()=>$(k).src=IMG[c]);$('small').hidden=!small();
-function start(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d&&d.S)S=d.S;if(S)go();fill()}
+function start(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d&&d.S)S=d.S;if(S&&S.wait)S.wait=1;if(S)go();fill()}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
 if(hot&&hot.ready)hot.ready(start);else start({});
