@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rate image quality</title>
+<meta name="claude:search" content="An image quality rating survey. A person reads short instructions, tries five practice pictures, then scores 170 pictures one at a time from 0 (bad) to 9 (excellent) by how clear or blurred they look, and copies an answer code to send back. Plain grey screen with one picture and one scale. Also called a subjective quality test or mean opinion score study.">
+<style>
+:root{color-scheme:light;--g:#808080;--ink:#111;--w:#fff;--line:#c9c9c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--g);color:var(--ink);font:17px/1.55 Inter,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+main{background:var(--w);max-width:900px;margin:0 auto;padding:36px 40px 48px;min-height:100vh}
+h1{font-size:38px;line-height:1.08;margin:0 0 10px}h2{font-size:22px;line-height:1.2;margin:32px 0 8px}
+p,ul,ol{max-width:68ch;margin:0 0 12px}ul,ol{padding-left:22px}li{margin:4px 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0}
+figure{margin:0}figure div{height:270px;overflow:hidden;background:#808080}
+figure img{display:block;width:800px;max-width:none;margin-left:-190px;margin-top:-60px}
+figcaption{font-size:15px;padding-top:6px}
+.sc{border-collapse:collapse;width:100%;max-width:620px}.sc td{border-top:1px solid var(--line);padding:7px 8px}.sc td:first-child{font-weight:700;width:76px;white-space:nowrap}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:15px}select{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;font-family:inherit;padding:0 10px;border:1px solid #777;border-radius:4px;background:#fff;color:#111}
+.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:17px;margin:20px 0}.ck input{width:24px;height:24px;margin:1px 0 0;flex:none}
+button{font-family:inherit;font-size:17px;font-weight:600;min-height:46px;padding:0 24px;border:2px solid #111;border-radius:4px;background:#111;color:#fff;cursor:pointer}
+button.b{background:#fff;color:#111}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #0a58ca;outline-offset:2px}
+.er{color:#a40000;font-weight:600}.nb{border:2px solid #a40000;padding:12px 16px;margin:0 0 20px}
+textarea{width:100%;height:130px;font:14px/1.4 monospace;padding:10px;border:1px solid #777;background:#fff;color:#111;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+#rate{min-height:100vh;padding-bottom:112px;display:grid;place-items:center}
+#pic{display:block;max-width:none}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#e6e6e6;height:104px;padding:4px 16px 0}
+#in{max-width:800px;margin:auto}
+#top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;height:30px}
+#top button{min-height:28px;padding:0 8px;font-size:14px;border:0;background:none;color:#111;text-decoration:underline}
+#q{font-size:16px;font-weight:700}
+#s{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;display:block;background:linear-gradient(#111,#111) center/100% 6px no-repeat;cursor:pointer}
+#s::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:30px;background:#111;border:2px solid #fff;border-radius:3px}
+#s::-moz-range-thumb{width:8px;height:26px;background:#111;border:2px solid #fff;border-radius:3px}
+#s.f::-webkit-slider-thumb{opacity:0}#s.f::-moz-range-thumb{opacity:0}#s:disabled{opacity:.35}#s:focus-visible{outline-width:2px;outline-offset:-1px}
+#tk{display:flex;justify-content:space-between;padding:0 2px;font-size:14px;line-height:1.2;font-weight:700}#tk span{width:9px;text-align:center}
+#wd{display:grid;grid-template-columns:repeat(5,1fr);font-size:14px;line-height:1.2;text-align:center}
+@media(max-width:640px){main{padding:24px 16px}h1{font-size:32px}fieldset,.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main id="intro">
+<div class="nb" id="small" hidden><b>Please open this page on a laptop or desktop computer.</b> On a phone the pictures are too small to judge blur. If you are on a computer, make the browser window wider.</div>
+<h1>How clear are these pictures?</h1>
+<p>You will see 170 pictures, one at a time, and give each a score from 0 to 9. It takes about 15 to 20 minutes, with a break in the middle. There are no right or wrong answers: we want your own opinion.</p>
+
+<h2>How to rate</h2>
+<ol>
+<li>Look at the whole picture. The scale opens after 3 seconds; take longer if you need to.</li>
+<li>Ask yourself: <b>how good is the quality of this picture?</b> Judge how clear or blurred it is.</li>
+<li>Click on the scale below the picture. The next picture then comes by itself. You can also press a number key, 0 to 9.</li>
+</ol>
+<ul>
+<li>Do not judge what is in the picture, its colours, or whether you like it.</li>
+<li>Judge each picture alone. The same scene comes back with more or less blur.</li>
+<li>A background that is softly out of focus is normal in photographs. Look at the parts that should be sharp.</li>
+<li>Use the whole scale, and click between two numbers if you wish.</li>
+<li>Wrong click? Press “Change last score”.</li>
+</ul>
+<table class="sc"><tbody>
+<tr><td>8 – 9</td><td>Excellent: sharp, no blur that you notice</td></tr>
+<tr><td>6 – 7</td><td>Good: slight blur, not disturbing</td></tr>
+<tr><td>4 – 5</td><td>Fair: clear blur, a little disturbing</td></tr>
+<tr><td>2 – 3</td><td>Poor: strong blur, disturbing</td></tr>
+<tr><td>0 – 1</td><td>Bad: very strong blur, details are lost</td></tr>
+</tbody></table>
+<div class="pair">
+<figure><div><img id="e1" alt="Flamingo, sharp"></div><figcaption>Among the clearest you will see</figcaption></figure>
+<figure><div><img id="e2" alt="The same flamingo, strongly blurred"></div><figcaption>Among the most blurred you will see</figcaption></figure>
+</div>
+
+<h2>Before you start</h2>
+<ul>
+<li>Use a laptop or desktop computer, with browser zoom at 100% (Ctrl + 0).</li>
+<li>Sit at your normal distance, avoid light shining on the screen, and set the screen to normal brightness.</li>
+<li>Wear your glasses or contact lenses if you use them for the computer.</li>
+<li>Do it alone and only once. Please do not discuss scores with others who take part.</li>
+</ul>
+
+<h2>Taking part</h2>
+<p>This is for research on measuring image blur. Taking part is voluntary, and you can stop at any time without giving a reason. The page asks for no name, phone number or email. It records your scores, the time per picture, your screen size and the four answers below. Nothing is sent by itself: at the end you copy a code and send it to the person who invited you. The code does not contain your name, and only the code is kept for the research. The page is hosted by GitHub, which may log visits as any website does.</p>
+<form id="fm">
+<fieldset>
+<label>Age group<select id="age"><option value="">Choose</option><option>18-24</option><option>25-34</option><option>35-49</option><option>50plus</option></select></label>
+<label>You are<select id="job"><option value="">Choose</option><option value="student">A student</option><option value="staff">University staff or researcher</option><option value="other">Other</option></select></label>
+<label>Have you worked with image quality or image processing?<select id="exp"><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+<label>Can you see the screen clearly (with glasses if needed)?<select id="vis"><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+</fieldset>
+<label class="ck"><input type="checkbox" id="ok"><span>I am 18 or older, I have read this page and I agree to take part.</span></label>
+<p class="er" id="er" role="alert"></p>
+<button id="go">Start with 5 practice pictures</button>
+</form>
+</main>
+
+<main id="mid" hidden><h1 id="mh"></h1><p id="mt"></p><div class="row"><button id="mg">Continue</button></div></main>
+
+<section id="rate" hidden>
+<img id="pic" alt="Picture to rate">
+<div id="bar"><div id="in">
+<div id="top"><span id="n"></span><span id="q">How good is the quality?</span><span><button id="bk">Change last score</button><button id="st">Stop</button></span></div>
+<input type="range" id="s" class="f" min="0" max="9" step="0.1" value="4.5" aria-label="Quality from 0, bad, to 9, excellent. Press Enter to confirm.">
+<div id="tk"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
+<div id="wd"><span>Bad</span><span>Poor</span><span>Fair</span><span>Good</span><span>Excellent</span></div>
+</div></div>
+</section>
+
+<main id="done" hidden>
+<h1 id="dh"></h1>
+<p id="sd" role="status" hidden></p>
+<div id="man">
+<p><b>One last step: send your code.</b> Your scores are not sent by themselves. Copy the whole code and send it by message or email to the person who invited you.</p>
+<textarea id="out" readonly aria-label="Your answer code"></textarea>
+<div class="row"><button id="cp">Copy the code</button><button id="sv" class="b" hidden>Save as a file</button></div>
+<p id="cm" role="status"></p>
+</div>
+<div class="row"><button id="mo" class="b">Go on rating</button></div>
+<h2>Another person on this computer?</h2>
+<p>Only do this after the code above has been sent. It clears these scores.</p>
+<div class="row"><button id="nw" class="b">Start for a new person</button></div>
+</main>
+
+<script>
+{
+const SAVE=false;
+const TEST=[["RGX",9],["JDR",33],["BRL",3],["PLG",12],["MRP",5],["WMZ",11],["QWW",23],["GCZ",24],["GBG",15],["RZW",19],["HSK",15],["GTN",8],["MJM",14],["RJZ",23],["LRL",12],["VTR",16],["RCF",19],["ZDT",29],["KRJ",23],["TNC",32],["LWC",11],["CRP",6],["VLS",7],["JCH",20],["DQW",15],["RTJ",0],["GCT",4],["VBM",29],["RBZ",28],["CRN",6],["VKZ",7],["ZPQ",28],["ZHR",11],["GQC",31],["HXL",9],["ZCF",13],["NRZ",1],["LVG",10],["RCT",8],["JPR",26],["XPG",4],["HFH",23],["KZQ",12],["PWP",2],["VSK",33],["JSH",25],["VXR",17],["LHB",15],["SBP",17],["RQV",21],["JZK",18],["GFQ",23],["DJV",16],["FJH",31],["LSL",3],["JGJ",12],["JBD",20],["SGD",30],["CWK",27],["SJL",13],["NGT",22],["CZJ",1],["BRM",16],["QLV",25],["GWP",19],["XCG",26],["HLX",11],["MRH",14],["DJC",6],["TFH",9],["CFR",26],["NPD",2],["SKV",27],["FRG",14],["GGK",1],["JMV",4],["QFJ",13],["JSP",19],["HFQ",13],["KDN",3],["JHB",8],["KRH",31],["NBC",2],["JCC",32],["JZM",2],["RZF",4],["CSJ",7],["ZPK",27],["QMC",33],["BFH",5],["NTW",17],["CRB",4],["TWF",22],["XNN",18],["KMQ",12],["KJJ",20],["NPN",22],["HNB",2],["LXP",1],["LCN",1],["BRD",5],["VGQ",30],["MJT",27],["LML",31],["ZRN",10],["KDP",32],["GVJ",5],["HKQ",17],["KNH",30],["WBM",30],["RWB",7],["LLL",21],["JVF",21],["ZLC",29],["XDR",24],["GMN",22],["RVW",11],["NRL",33],["TFF",0],["MGP",18],["CLS",20],["GSQ",6],["LRD",25],["CBD",28],["XBT",25],["ZGP",14],["CJD",0],["HPK",10],["RFF",0],["WBW",18],["PKW",6],["MSP",24],["XFT",7],["WQZ",9],["XWP",9],["GWG",5],["VDL",27],["WNB",16],["MQK",22],["FJQ",26],["DTP",18],["HBN",21],["NRK",28],["PJB",33],["HFD",25],["ZVZ",26],["MBK",10],["WMD",24],["WVF",30],["XWK",20],["HWM",3],["FJW",28],["GFM",8],["BQQ",16],["TFT",32],["XTN",10],["RHG",17],["CBL",24],["ZWG",3],["PLF",31],["HMZ",19],["SJK",0],["SQG",21],["VJV",29],["ZJG",29],["RML",13],["DLN",14],["JDL",8],["CHJ",15],["KHN",32]],
+PRAC=["NFZ", "XJK", "RKJ", "JGV", "TGH"],EX=["VDD", "FQN"],
+IMG=Object.fromEntries([...TEST.map(x=>x[0]),...PRAC,...EX].map(c=>[c,'img/'+c+'.jpg']));
+const $=i=>document.getElementById(i),KEY='imgrate1',HALF=Math.floor(TEST.length/2);
+let S=null,shown=0,ready=false,timer=0,sure=false,cache={};
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// Random order in which a scene never returns within the next three pictures.
+function order(){
+  for(;;){const left=shuffle(TEST),o=[];
+    while(left.length){const near=o.slice(-3).map(x=>x[1]),k=left.findIndex(x=>!near.includes(x[1]));if(k<0)break;o.push(left.splice(k,1)[0])}
+    if(!left.length)return o.map(x=>x[0])}
+}
+// Hosted version: the server stores the answer code after every ten pictures and at each stop.
+let busy=false,again=false,saved='';
+async function push(){
+  if(!SAVE||!S||!S.ans.length)return;if(busy){again=true;return}
+  const c=code(),id=S.id;busy=true;let ok=false;
+  try{ok=(await fetch('save',{method:'POST',headers:{'Content-Type':'text/plain'},body:c})).ok}catch(e){}
+  busy=false;if(ok)saved=c;tell();
+  if(again||(!ok&&S&&S.id===id)){again=false;setTimeout(push,ok?0:3000)}
+}
+function tell(){
+  if(!SAVE||!S||S.at!=='done')return;const ok=saved===code();
+  $('sd').hidden=false;$('man').hidden=ok||!S.ans.length;$('nw').disabled=!ok&&S.ans.length>0;
+  $('sd').textContent=!S.ans.length?'No scores were given.':ok?'Your scores are saved. You can close this page. Your code is '+S.id+': if you want your scores deleted later, give this code to the person who invited you.':'Saving your scores… Please keep this page open. If this message stays, use the code below.';
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const view=v=>{for(const i of['intro','mid','rate','done'])$(i).hidden=i!==v;scrollTo(0,0)};
+const small=()=>innerWidth<816;
+const check=t=>{let c=7;for(const x of t)c=(c*31+x.charCodeAt(0))%1679616;return c.toString(36).padStart(4,'0')};
+function code(){
+  const t=['RATE1','id='+S.id,'age='+S.age,'job='+S.job,'exp='+S.exp,'vis='+S.vis,...(S.wait?['wait='+S.wait]:[]),'win='+S.win,'dpr='+S.dpr,'n='+S.ans.length,
+    'r='+S.ans.map(a=>a[0]+Math.round(a[1]*10).toString().padStart(2,'0')+Math.min(1295,Math.round(a[2]/100)).toString(36).padStart(2,'0')).join('-')].join(';');
+  return t+';END='+check(t);
+}
+function load(c){if(!cache[c])cache[c]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete cache[c];no()};i.src=IMG[c]});return cache[c]}
+function go(){
+  save();clearTimeout(timer);
+  if(!S||S.at==='intro'){view('intro');return}
+  if(S.at==='ready'){$('mh').textContent='Practice is over';$('mt').textContent='Now the real pictures begin. There are '+TEST.length+', with a break in the middle. If you close the page, open it again in the same browser to go on where you stopped.';$('mg').textContent='Start rating';view('mid');return}
+  if(S.at==='break'){$('mh').textContent='Half done. Take a short break';$('mt').textContent='Look away from the screen for a few minutes, then go on.';$('mg').textContent='Go on';view('mid');return}
+  if(S.at==='done'){const n=S.ans.length,all=n===TEST.length;$('dh').textContent=all?'Thank you! All pictures are rated':'You rated '+n+' of '+TEST.length+' pictures';$('mo').hidden=all;$('out').value=code();$('cm').textContent='';$('sv').hidden=SAVE;$('nw').textContent='Start for a new person';sure=false;view('done');tell();push();return}
+  if(small()){view('intro');$('small').hidden=false;$('go').textContent='Go on rating';return}
+  view('rate');show();
+}
+async function show(){
+  const pr=S.at==='practice',i=pr?S.p:S.ans.length,list=pr?PRAC:S.order,c=list[i];
+  ready=false;$('s').disabled=true;$('s').className='f';$('s').value=4.5;$('pic').style.visibility='hidden';
+  $('n').textContent=(pr?'Practice ':'')+(i+1)+' of '+list.length;
+  $('bk').hidden=i===0;$('st').hidden=pr;$('q').textContent='Look at the picture…';
+  let im;try{[im]=await Promise.all([load(c),new Promise(r=>setTimeout(r,400))])}
+  catch(e){$('q').textContent='Picture did not load. Trying again…';timer=setTimeout(show,2000);return}
+  if($('rate').hidden)return;
+  const p=$('pic');p.src=im.src;p.width=im.naturalWidth;p.height=im.naturalHeight;
+  try{await p.decode()}catch(e){}
+  p.style.visibility='visible';if(p.height>innerHeight-104)$('q').textContent='Tall picture: scroll down to see all of it';shown=performance.now();scrollTo(0,0);
+  for(const k of list.slice(i+1,i+4))load(k).catch(()=>{});
+  if(i>1)delete cache[list[i-2]];
+  timer=setTimeout(()=>{ready=true;$('q').textContent='How good is the quality?';$('s').disabled=false;$('s').focus({preventScroll:true})},S.wait?S.wait*1000:500);
+}
+function rate(v){
+  if(!ready||$('rate').hidden)return;ready=false;
+  const ms=performance.now()-shown;
+  if(S.at==='practice'){S.p++;if(S.p>=PRAC.length)S.at='ready';}
+  else{S.ans.push([S.order[S.ans.length],+v,ms]);
+    if(S.ans.length===TEST.length)S.at='done';else if(S.ans.length===HALF&&!S.br){S.at='break';S.br=1}}
+  if(S.ans.length&&S.ans.length%10===0)push();
+  if(S.at==='practice'||S.at==='main'){save();if(small())go();else show()}else go();
+}
+$('s').addEventListener('input',()=>{$('s').className='';$('q').textContent='Your score: '+(+$('s').value).toFixed(1)});
+$('s').addEventListener('pointerup',()=>setTimeout(()=>rate($('s').value),0));
+addEventListener('keydown',e=>{
+  if($('rate').hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();rate(+e.key)}
+  else if(e.key==='Enter'&&e.target===$('s')&&$('s').className!=='f')rate($('s').value);
+});
+$('bk').onclick=()=>{clearTimeout(timer);if(S.at==='practice')S.p=Math.max(0,S.p-1);else S.ans.pop();save();show()};
+$('st').onclick=()=>{S.at='done';go()};
+$('mg').onclick=()=>{S.at='main';go()};
+$('mo').onclick=()=>{S.at='main';go()};
+$('fm').onsubmit=e=>{
+  e.preventDefault();
+  if(small()){$('small').hidden=false;scrollTo(0,0);return}
+  $('small').hidden=true;
+  if(S&&S.at!=='intro'){go();return}
+  const v={};for(const k of['age','job','exp','vis'])v[k]=$(k).value;
+  if(Object.values(v).includes('')){$('er').textContent='Please answer the four questions.';return}
+  if(!$('ok').checked){$('er').textContent='Please tick the box if you agree to take part.';return}
+  $('er').textContent='';
+  const id=Array.from({length:6},()=>'bcdfghjkmnpqrstvwxz23456789'[rnd(27)]).join('');
+  S={at:'practice',id,...v,wait:3,win:innerWidth+'x'+innerHeight,dpr:Math.round(devicePixelRatio*100)/100,p:0,br:0,order:order(),ans:[]};go();
+};
+$('cp').onclick=async()=>{
+  let ok=false;try{await navigator.clipboard.writeText($('out').value);ok=true}catch(e){$('out').focus();$('out').select();try{ok=document.execCommand('copy')}catch(x){}}
+  $('cm').textContent=ok?'Copied. Now paste it into a message to the person who invited you.':'Copying did not work. Click in the box, press Ctrl + A, then Ctrl + C.';
+};
+$('sv').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download='rating_'+S.id+'.txt';a.click();$('cm').textContent='Saved as '+a.download+'. Send this file to the person who invited you.'};
+$('nw').onclick=()=>{if(!sure&&!(SAVE&&saved===code())){sure=true;$('nw').textContent='Yes, clear these scores';return}S=null;try{localStorage.removeItem(KEY)}catch(e){}$('fm').reset();$('go').textContent='Start with 5 practice pictures';view('intro')};
+addEventListener('resize',()=>{if(!small())$('small').hidden=true});
+$('e1').src=IMG[EX[0]];$('e2').src=IMG[EX[1]];$('small').hidden=!small();
+function start(d){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S&&d&&d.S)S=d.S;if(S)go()}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
+if(hot&&hot.ready)hot.ready(start);else start({});
+}
+</script>
+</body>
+</html>
