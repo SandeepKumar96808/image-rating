@@ -46,7 +46,7 @@ textarea{width:100%;height:130px;font:14px/1.4 monospace;padding:10px;border:1px
 </head>
 <body>
 <main id="intro">
-<div class="nb" id="small" hidden><b>Please open this page on a laptop or desktop computer.</b> On a phone the pictures are too small to judge blur. If you are on a computer, make the browser window wider.</div>
+<div class="nb" id="small" hidden><b>Please open this page on a laptop or desktop computer.</b> On a phone or tablet the pictures are too small to judge blur, also with "desktop site" switched on. If you are on a computer, make the browser window wider.</div>
 <h1>How clear are these pictures?</h1>
 <p>You will see 170 pictures, one at a time, and give each a score from 0 to 9. It takes about 10 to 15 minutes, with a break in the middle. There are no right or wrong answers: we want your own opinion.</p>
 
@@ -159,7 +159,8 @@ function tell(){
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const view=v=>{for(const i of['intro','mid','rate','done'])$(i).hidden=i!==v;scrollTo(0,0)};
-const small=()=>innerWidth<816;
+const phone=()=>!matchMedia('(any-pointer:fine)').matches||(navigator.maxTouchPoints>0&&innerHeight>innerWidth*1.3);
+const small=()=>innerWidth<816||phone();
 const check=t=>{let c=7;for(const x of t)c=(c*31+x.charCodeAt(0))%1679616;return c.toString(36).padStart(4,'0')};
 function code(){
   const t=['RATE1','id='+S.id,'age='+S.age,'job='+S.job,'exp='+S.exp,'vis='+S.vis,...(S.wait?['wait='+S.wait]:[]),'win='+S.win,'dpr='+S.dpr,'n='+S.ans.length,
